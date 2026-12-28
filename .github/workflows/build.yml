@@ -12,20 +12,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Generate keystore
+        run: keytool -genkeypair -v -keystore my-upload-key.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000 -storepass burhan123 -keypass burhan123 -dname "CN=Burhan, OU=App, O=App, L=Sanaa, ST=Sanaa, C=YE"
       - name: Build release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: burhan123
+          KEY_ALIAS: upload
+          KEY_PASSWORD: burhan123
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
-      - name: Sign APK for Uptodown
-        run: |
-          APK=$(find . -path "*/outputs/apk/release/*.apk" | head -1)
-          echo "Found: $APK"
-          keytool -genkeypair -v -keystore release.keystore -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass burhan123 -keypass burhan123 -dname "CN=Burhan, O=MyDebts, C=YE"
-          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
-          $APKSIGNER sign --ks release.keystore --ks-pass pass:burhan123 --key-pass pass:burhan123 --out my-debts-app.apk "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: my-debts-app
-          path: |
-            my-debts-app.apk
-            release.keystore
+          path: app/build/outputs/apk/release/*.apk
