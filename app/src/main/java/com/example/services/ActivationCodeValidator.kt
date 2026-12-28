@@ -28,7 +28,7 @@ object ActivationCodeValidator {
 
         val regex = Regex("^SD2Y-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-F0-9]{4})$")
         val match = regex.matchEntire(normalized)
-            ?: return ValidationResult.Invalid("صيغة الكود غير صحيحة. يجب أن تكون بهذا الشكل: SD2Y-XXXX-YYYY-ZZZZ")
+            ?: return ValidationResult.Invalid("الكود غير صحيح، تأكد منه وحاول مرة أخرى.")
 
         val part1 = match.groupValues[1]
         val part2 = match.groupValues[2]
@@ -38,7 +38,7 @@ object ActivationCodeValidator {
         return if (MessageDigest.isEqual(providedSig.toByteArray(), expectedSig.toByteArray())) {
             ValidationResult.Valid(expiresAt = System.currentTimeMillis() + ONE_YEAR_MILLIS)
         } else {
-            ValidationResult.Invalid("كود التفعيل غير صالح أو منتهي. يرجى التحقق والمحاولة مرة أخرى.")
+            ValidationResult.Invalid("الكود غير صحيح، تأكد منه وحاول مرة أخرى.")
         }
     }
 

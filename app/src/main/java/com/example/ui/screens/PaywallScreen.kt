@@ -1,9 +1,11 @@
 package com.example.ui.screens
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -29,14 +32,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -55,25 +56,23 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.preferences.AppPreferences
 import com.example.data.preferences.UserSettings
-import com.example.services.BillingManager
+import com.example.services.ActivationCodeValidator
 import com.example.services.BillingUiState
 import com.example.services.Formatters
 import com.example.ui.components.BundledImage
 import com.example.ui.theme.GoldAccent
 import com.example.ui.theme.GoldContainer
 import com.example.ui.theme.GoldOnContainer
+import com.example.ui.theme.StatusOverdue
 import com.example.ui.theme.StatusPaid
 import com.example.ui.theme.TealDark
 import com.example.ui.theme.TealPrimary
+import com.example.ui.theme.WhatsAppGreen
 
-private data class PlanOption(
-    val productId: String,
-    val title: String,
-    val priceFallback: String,
-    val subtitle: String,
-    val badge: String? = null
-)
+private const val WHATSAPP_ACTIVATION_URL =
+    "https://wa.me/967735634174?text=مرحباً،%20أريد%20شراء%20كود%20تفعيل%20النسخة%20الكاملة%20من%20التطبيق"
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun PaywallScreen(
     settings: UserSettings,
@@ -85,41 +84,8 @@ fun PaywallScreen(
     onRedeemCode: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
-
-    val plans = remember(billingState.products) {
-        listOf(
-            PlanOption(
-                productId = BillingManager.PRODUCT_YEARLY,
-                title = "الباقة السنوية",
-                priceFallback = billingState.products[BillingManager.PRODUCT_YEARLY]
-                    ?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
-                    ?: "$19.99 / سنة",
-                subtitle = "وفّر أكثر من 44% مقارنة بالاشتراك الشهري",
-                badge = "الأكثر توفيراً"
-            ),
-            PlanOption(
-                productId = BillingManager.PRODUCT_MONTHLY,
-                title = "الباقة الشهرية",
-                priceFallback = billingState.products[BillingManager.PRODUCT_MONTHLY]
-                    ?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
-                    ?: "$2.99 / شهر",
-                subtitle = "مرونة كاملة وإلغاء في أي وقت"
-            ),
-            PlanOption(
-                productId = BillingManager.PRODUCT_LIFETIME,
-                title = "مدى الحياة",
-                priceFallback = billingState.products[BillingManager.PRODUCT_LIFETIME]
-                    ?.oneTimePurchaseOfferDetails?.formattedPrice
-                    ?: "$39.99 مرة واحدة",
-                subtitle = "ادفع مرة واحدة وامتلك كافة الميزات للأبد",
-                badge = "قيمة ممتازة"
-            )
-        )
-    }
-
-    var selectedPlanId by remember { mutableStateOf(BillingManager.PRODUCT_YEARLY) }
     var activationCode by remember { mutableStateOf("") }
+    var codeError by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(
         modifier = Modifier
@@ -238,173 +204,167 @@ fun PaywallScreen(
             }
         }
 
-        // Plan Selector Cards
+        // Single Full Version Activation Card
         item {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                plans.forEach { plan ->
-                    val selected = plan.productId == selectedPlanId
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { selectedPlanId = plan.productId }
-                            .testTag("plan_card_${plan.productId}"),
-                        shape = RoundedCornerShape(18.dp),
-                        border = BorderStroke(
-                            width = if (selected) 2.5.dp else 1.dp,
-                            color = if (selected) GoldAccent else MaterialTheme.colorScheme.outline
-                        ),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (selected) GoldContainer.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surface
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = plan.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    if (plan.badge != null) {
-                                        Surface(
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = GoldAccent
-                                        ) {
-                                            Text(
-                                                text = plan.badge,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFF2B1A00),
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = plan.subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Text(
-                                text = plan.priceFallback,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = TealDark
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(6.dp))
-
-                Button(
-                    onClick = {
-                        if (activity != null) {
-                            onPurchase(activity, selectedPlanId)
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = GoldAccent, contentColor = GoldOnContainer),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("paywall_subscribe_btn")
-                ) {
-                    Text(
-                        text = if (settings.isPremiumActive) "إدارة / ترقية الباقة" else "اشترك الآن عبر Google Play",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                TextButton(
-                    onClick = onRestorePurchases,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                ) {
-                    Text("استعادة المشتريات السابقة")
-                }
-
-                billingState.statusMessage?.let { msg ->
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = msg,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Manual Activation Code for Yemen
-        item {
-            Spacer(Modifier.height(14.dp))
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, TealPrimary.copy(alpha = 0.3f))
+                border = BorderStroke(1.5.dp, GoldAccent)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Key,
                             contentDescription = null,
-                            tint = TealPrimary
+                            tint = TealPrimary,
+                            modifier = Modifier.size(24.dp)
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "تفعيل بالكود اليدوي (مخصص لليمن)",
+                            text = "تفعيل النسخة الكاملة",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = GoldContainer.copy(alpha = 0.35f),
+                        border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.5f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                "3000 ريال عملة صنعاء",
+                                "6000 ريال عملة عدن",
+                                "20 ريال سعودي"
+                            ).forEachIndexed { index, priceText ->
+                                if (index > 0) {
+                                    HorizontalDivider(color = GoldAccent.copy(alpha = 0.25f))
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = TealDark,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = priceText,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TealDark
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    Button(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(WHATSAPP_ACTIVATION_URL)).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            runCatching {
+                                context.startActivity(intent)
+                            }.onFailure {
+                                Toast.makeText(context, "تعذر فتح واتساب على هذا الجهاز", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = WhatsAppGreen,
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("whatsapp_order_code_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Chat,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "اطلب كود التفعيل عبر واتساب",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "إذا لم تتوفر بطاقات الدفع عبر Google Play، يمكنك إدخال كود التفعيل السنوي الخاص بك لتفعيل كافة الميزات لمدة سنة كاملة.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(12.dp))
+
+                    Spacer(Modifier.height(16.dp))
+
                     OutlinedTextField(
                         value = activationCode,
-                        onValueChange = { activationCode = it.uppercase() },
-                        label = { Text("كود التفعيل (SD2Y-XXXX-YYYY-ZZZZ)") },
+                        onValueChange = {
+                            activationCode = it.uppercase()
+                            codeError = null
+                        },
+                        label = { Text("أدخل كود التفعيل") },
                         singleLine = true,
+                        isError = codeError != null,
+                        supportingText = codeError?.let { err ->
+                            {
+                                Text(
+                                    text = err,
+                                    color = StatusOverdue,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("activation_code_input")
                     )
+
                     Spacer(Modifier.height(10.dp))
-                    OutlinedButton(
-                        onClick = { onRedeemCode(activationCode) },
-                        enabled = activationCode.trim().length >= 8,
+
+                    Button(
+                        onClick = {
+                            when (val res = ActivationCodeValidator.validate(activationCode)) {
+                                is ActivationCodeValidator.ValidationResult.Valid -> {
+                                    codeError = null
+                                    onRedeemCode(activationCode)
+                                }
+                                is ActivationCodeValidator.ValidationResult.Invalid -> {
+                                    codeError = res.messageAr
+                                    onRedeemCode(activationCode)
+                                }
+                            }
+                        },
+                        enabled = activationCode.isNotBlank(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = GoldAccent,
+                            contentColor = GoldOnContainer
+                        ),
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .height(52.dp)
                             .testTag("redeem_code_btn")
                     ) {
-                        Text("تفعيل الباقة الاحترافية لمدة سنة")
+                        Text(
+                            text = "تفعيل",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
