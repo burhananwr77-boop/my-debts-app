@@ -1,0 +1,6 @@
+{
+  "name": "دفتر الديون الذكي",
+  "description": "تطبيق احترافي لإدارة ديون المحلات التجارية والصيدليات باللغة العربية مع تتبع الأصناف وتواريخ الصلاحية والفواتير والتنبيهات الذكية",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

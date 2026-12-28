@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name">دفتر الديون الذكي</string>
+    <string name="app_tagline">إدارة ذكية لديون المتاجر والصيدليات</string>
+    <string name="app_version_label">الإصدار 2.0.0</string>
+    <string name="developer_name">برهان للبرمجيات</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">الرئيسية</string>
+    <string name="nav_customers">العملاء</string>
+    <string name="nav_reports">التقارير</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_overdue_name">تنبيهات الديون المتأخرة</string>
+    <string name="notif_channel_overdue_desc">تذكير يومي الساعة 9 صباحاً بالديون المستحقة وتواريخ انتهاء الأدوية</string>
+    <string name="notif_overdue_title">تذكير الديون المستحقة</string>
+    <string name="notif_expiry_title">تنبيه انتهاء صلاحية أدوية</string>
+
+    <!-- Common -->
+    <string name="cd_app_logo">شعار دفتر الديون الذكي</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_add_customer">إضافة عميل جديد</string>
+    <string name="cd_add_debt">تسجيل دين جديد</string>
+    <string name="cd_add_payment">تسجيل دفعة</string>
+    <string name="cd_whatsapp_reminder">إرسال تذكير واتساب</string>
+    <string name="cd_pdf_export">تصدير كشف حساب PDF</string>
+    <string name="cd_empty_customers">لا يوجد عملاء حالياً</string>
+    <string name="cd_empty_debts">لا توجد ديون مسجلة</string>
+    <string name="cd_paywall_hero">الترقية إلى الباقة الاحترافية</string>
+    <string name="cd_customer_photo">صورة العميل</string>
+    <string name="cd_search">بحث</string>
+    <string name="cd_clear_search">مسح البحث</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="cd_call">اتصال</string>
+    <string name="cd_edit">تعديل</string>
+    <string name="cd_delete">حذف</string>
+    <string name="cd_premium_badge">احترافي</string>
+</resources>
