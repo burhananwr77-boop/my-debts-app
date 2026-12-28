@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مولّد أكواد التفعيل — دفتر الديون الذكي</title>
+  <style>
+    :root {
+      --teal: #0F766E;
+      --teal-dark: #0B5A54;
+      --teal-deep: #063733;
+      --gold: #F59E0B;
+      --gold-dark: #B45309;
+      --bg: #F4F8F7;
+      --card: #FFFFFF;
+      --text: #0F1F1D;
+      --muted: #4B6360;
+      --border: #CBDAD7;
+      --danger: #DC2626;
+      --success: #059669;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--teal-deep) 0%, var(--teal-dark) 42%, var(--bg) 42%, var(--bg) 100%);
+      color: var(--text);
+      padding: 24px 16px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+    .header {
+      color: #FFFFFF;
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 8px;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      color: #CCFBF1;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--gold);
+      color: #FDE68A;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 16px 38px rgba(6, 55, 51, 0.14);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      background: #F8FBFA;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: var(--teal);
+      background: #FFFFFF;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-gold { background: var(--gold); color: #2B1A00; }
+    .btn-teal { background: var(--teal); color: #FFFFFF; }
+    .btn-whatsapp { background: #16A34A; color: #FFFFFF; }
+    .btn-outline {
+      background: transparent;
+      color: var(--teal-dark);
+      border: 1.5px solid var(--border);
+    }
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 13px;
+      width: auto;
+      border-radius: 10px;
+    }
+    .error {
+      margin-top: 10px;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+    }
+    .code-box {
+      background: #F0FDFA;
+      border: 2px dashed var(--teal);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--teal-deep);
+      direction: ltr;
+      user-select: all;
+      word-break: break-all;
+    }
+    .code-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 700;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row > .btn { flex: 1; min-width: 130px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .stat-pill {
+      background: #FEF3C7;
+      color: #78350F;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .history-list {
+      max-height: 320px;
+      overflow-y: auto;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #F8FBFA;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .history-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 14px;
+      direction: ltr;
+      color: var(--teal-dark);
+    }
+    .history-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--teal-deep);
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>مولّد أكواد التفعيل</h1>
+      <p>دفتر الديون الذكي — لوحة الإدارة الخاصة</p>
+      <div class="badge">تفعيل مدى الحياة • بدون تاريخ انتهاء • يعمل بدون إنترنت</div>
+    </div>
+
+    <!-- Password Gate -->
+    <div id="lockCard" class="card">
+      <label for="passwordInput">أدخل كلمة السر الخاصة بالدخول</label>
+      <input id="passwordInput" type="password" placeholder="كلمة السر" autocomplete="off" />
+      <div style="height: 12px;"></div>
+      <button id="unlockBtn" class="btn btn-teal" type="button">دخول</button>
+      <div id="lockError" class="error"></div>
+    </div>
+
+    <!-- Generator Panel -->
+    <div id="generatorPanel" class="hidden">
+      <div class="card">
+        <div class="topbar">
+          <span id="counterBadge" class="stat-pill">الأكواد المولّدة: 0</span>
+          <button id="lockNowBtn" class="btn btn-outline btn-sm" type="button">قفل الصفحة</button>
+        </div>
+
+        <label for="customerNote">اسم العميل أو ملاحظة (اختياري)</label>
+        <input id="customerNote" type="text" placeholder="مثال: صيدلية الشفاء - صنعاء" />
+        <div style="height: 12px;"></div>
+
+        <button id="generateBtn" class="btn btn-gold" type="button">توليد كود تفعيل جديد (مدى الحياة)</button>
+
+        <div id="resultArea" class="hidden">
+          <div class="code-box">
+            <div id="generatedCode" class="code-text">SDLF-XXXX-YYYY-ZZZZZZ</div>
+            <div class="code-meta">✓ صالح للتفعيل مدى الحياة بدون تاريخ انتهاء</div>
+          </div>
+          <div class="row">
+            <button id="copyBtn" class="btn btn-teal" type="button">نسخ الكود</button>
+            <button id="whatsappBtn" class="btn btn-whatsapp" type="button">إرسال عبر واتساب</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="topbar">
+          <strong style="font-size: 15px;">سجل الأكواد المولّدة (يُحفظ في جهازك)</strong>
+          <button id="exportBtn" class="btn btn-outline btn-sm" type="button">تصدير JSON</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <div style="font-size: 13px; color: var(--muted); text-align: center; padding: 14px;">
+            لم يتم توليد أكواد بعد.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">تم النسخ</div>
+
+  <script>
+    // Pure-JS SHA-256 (works offline and on file:// origins where WebCrypto may be unavailable)
+    function sha256Hex(str) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      var bytes = new TextEncoder().encode(str);
+      var l = bytes.length * 8;
+      var k = (448 - (l + 1) % 512 + 512) % 512;
+      var totalBytes = bytes.length + 1 + (k + 1) / 8 + 8;
+      var padded = new Uint8Array(Math.ceil((bytes.length + 9) / 64) * 64);
+      padded.set(bytes);
+      padded[bytes.length] = 0x80;
+      var dv = new DataView(padded.buffer);
+      dv.setUint32(padded.length - 4, l >>> 0, false);
+      dv.setUint32(padded.length - 8, Math.floor(l / 0x100000000), false);
+
+      var H = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ];
+      var K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      var W = new Uint32Array(64);
+      for (var i = 0; i < padded.length; i += 64) {
+        for (var t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false);
+        for (var t = 16; t < 64; t++) {
+          var s0 = rightRotate(W[t-15], 7) ^ rightRotate(W[t-15], 18) ^ (W[t-15] >>> 3);
+          var s1 = rightRotate(W[t-2], 17) ^ rightRotate(W[t-2], 19) ^ (W[t-2] >>> 10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+        }
+        var a=H[0], b=H[1], c=H[2], d=H[3], e=H[4], f=H[5], g=H[6], h=H[7];
+        for (var t = 0; t < 64; t++) {
+          var S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+          var ch = (e & f) ^ (~e & g);
+          var temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+          var S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+          var maj = (a & b) ^ (a & c) ^ (b & c);
+          var temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+        H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+      }
+      return H.map(function (v) { return v.toString(16).padStart(8, "0"); }).join("");
+    }
+
+    function hexToBytes(hex) {
+      var out = new Uint8Array(hex.length / 2);
+      for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+      return out;
+    }
+
+    var PW_SALT = "SD-ADMIN-GATE-2026";
+    var PW_HASH = "2efdb9ea1352ac3ef194ac6dd9cfa096263e320059b761819a9398054262582c";
+    var ENC_HEX = "863cd9a8f6a4db0e5972b46c4bdf61851f24d7";
+    var ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var STORAGE_KEY = "smartdebt_generated_lifetime_codes_v1";
+
+    var unlockedSalt = null;
+    var lastCode = "";
+
+    function decryptSalt(password) {
+      var keyBytes = hexToBytes(sha256Hex("KEY:" + password));
+      var encBytes = hexToBytes(ENC_HEX);
+      var out = new Uint8Array(encBytes.length);
+      for (var i = 0; i < encBytes.length; i++) {
+        out[i] = encBytes[i] ^ keyBytes[i % keyBytes.length];
+      }
+      return new TextDecoder().decode(out);
+    }
+
+    function randomBlock(len) {
+      var result = "";
+      var arr = new Uint8Array(len);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+        for (var i = 0; i < len; i++) result += ALPHABET[arr[i] % ALPHABET.length];
+      } else {
+        for (var i = 0; i < len; i++) result += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+      }
+      return result;
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function generateUniqueCode() {
+      var history = loadHistory();
+      var used = new Set(history.map(function (item) { return item.code; }));
+      var candidate = "";
+      do {
+        var payload = "SDLF-" + randomBlock(4) + "-" + randomBlock(4);
+        var sig = sha256Hex(unlockedSalt + ":" + payload).slice(0, 6).toUpperCase();
+        candidate = payload + "-" + sig;
+      } while (used.has(candidate));
+      return candidate;
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(function () { t.classList.remove("show"); }, 1900);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast("تم نسخ الكود بنجاح");
+        }).catch(function () {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("تم نسخ الكود بنجاح"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function renderHistory() {
+      var list = loadHistory();
+      document.getElementById("counterBadge").textContent = "الأكواد المولّدة: " + list.length;
+      var container = document.getElementById("historyList");
+      container.innerHTML = "";
+      if (list.length === 0) {
+        var empty = document.createElement("div");
+        empty.style.cssText = "font-size:13px;color:var(--muted);text-align:center;padding:14px;";
+        empty.textContent = "لم يتم توليد أكواد بعد.";
+        container.appendChild(empty);
+        return;
+      }
+      list.slice(0, 100).forEach(function (entry) {
+        var item = document.createElement("div");
+        item.className = "history-item";
+
+        var info = document.createElement("div");
+        var codeEl = document.createElement("div");
+        codeEl.className = "history-code";
+        codeEl.textContent = entry.code;
+
+        var metaEl = document.createElement("div");
+        metaEl.className = "history-note";
+        metaEl.textContent = (entry.note ? entry.note + " • " : "") + entry.createdAt;
+
+        info.appendChild(codeEl);
+        info.appendChild(metaEl);
+
+        var cBtn = document.createElement("button");
+        cBtn.type = "button";
+        cBtn.className = "btn btn-outline btn-sm";
+        cBtn.textContent = "نسخ";
+        cBtn.onclick = function () { copyText(entry.code); };
+
+        item.appendChild(info);
+        item.appendChild(cBtn);
+        container.appendChild(item);
+      });
+    }
+
+    function tryUnlock() {
+      var pw = document.getElementById("passwordInput").value;
+      var err = document.getElementById("lockError");
+      if (sha256Hex(PW_SALT + ":" + pw) === PW_HASH) {
+        unlockedSalt = decryptSalt(pw);
+        err.textContent = "";
+        document.getElementById("passwordInput").value = "";
+        document.getElementById("lockCard").classList.add("hidden");
+        document.getElementById("generatorPanel").classList.remove("hidden");
+        renderHistory();
+      } else {
+        err.textContent = "كلمة السر غير صحيحة.";
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
+    document.getElementById("passwordInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") tryUnlock();
+    });
+
+    document.getElementById("lockNowBtn").addEventListener("click", function () {
+      unlockedSalt = null;
+      lastCode = "";
+      document.getElementById("resultArea").classList.add("hidden");
+      document.getElementById("generatorPanel").classList.add("hidden");
+      document.getElementById("lockCard").classList.remove("hidden");
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", function () {
+      if (!unlockedSalt) return;
+      var note = document.getElementById("customerNote").value.trim();
+      var code = generateUniqueCode();
+      lastCode = code;
+
+      var history = loadHistory();
+      history.unshift({
+        code: code,
+        note: note,
+        plan: "LIFETIME",
+        createdAt: new Date().toLocaleString("ar-YE")
+      });
+      saveHistory(history);
+
+      document.getElementById("generatedCode").textContent = code;
+      document.getElementById("resultArea").classList.remove("hidden");
+      document.getElementById("customerNote").value = "";
+      renderHistory();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      if (lastCode) copyText(lastCode);
+    });
+
+    document.getElementById("whatsappBtn").addEventListener("click", function () {
+      if (!lastCode) return;
+      var msg = "مرحباً 🌿\nكود تفعيل النسخة الكاملة مدى الحياة لتطبيق دفتر الديون الذكي:\n\n" + lastCode + "\n\nافتح صفحة الاشتراك في التطبيق، ألصق الكود، ثم اضغط تفعيل. شكراً لك!";
+      window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", function () {
+      var data = JSON.stringify(loadHistory(), null, 2);
+      var blob = new Blob([data], { type: "application/json;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "smartdebt_lifetime_codes_" + Date.now() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

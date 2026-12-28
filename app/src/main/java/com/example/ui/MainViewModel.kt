@@ -440,8 +440,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         when (val res = ActivationCodeValidator.validate(code)) {
             is ActivationCodeValidator.ValidationResult.Valid -> {
                 viewModelScope.launch {
-                    preferences.setPremium(PremiumPlan.CODE_1Y, res.expiresAt)
-                    emitToast("تم تفعيل الباقة الاحترافية لمدة سنة كاملة بنجاح!")
+                    preferences.setPremium(res.plan, res.expiresAt)
+                    val msg = if (res.plan == PremiumPlan.LIFETIME) {
+                        "تم تفعيل النسخة الكاملة مدى الحياة بنجاح!"
+                    } else {
+                        "تم تفعيل الباقة الاحترافية لمدة سنة كاملة بنجاح!"
+                    }
+                    emitToast(msg)
                     onSuccess()
                 }
             }
