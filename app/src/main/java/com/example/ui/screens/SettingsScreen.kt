@@ -81,6 +81,7 @@ fun SettingsScreen(
     onClearPin: () -> Unit,
     onSetBiometricEnabled: (Boolean) -> Unit,
     onOpenPaywall: () -> Unit,
+    onOpenActivation: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenAbout: () -> Unit
@@ -128,15 +129,15 @@ fun SettingsScreen(
             }
         }
 
-        // Subscription Card
+        // Full Version Activation Entry Card
         item {
             Spacer(Modifier.height(14.dp))
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .clickable(onClick = onOpenPaywall)
-                    .testTag("settings_paywall_card"),
+                    .clickable(onClick = onOpenActivation)
+                    .testTag("settings_activation_card"),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (settings.isPremiumActive) GoldAccent.copy(alpha = 0.2f)
@@ -152,20 +153,20 @@ fun SettingsScreen(
                     Icon(
                         imageVector = Icons.Default.WorkspacePremium,
                         contentDescription = null,
-                        tint = if (settings.isPremiumActive) GoldAccent else GoldAccent,
+                        tint = GoldAccent,
                         modifier = Modifier.size(34.dp)
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (settings.isPremiumActive) "الباقة الاحترافية مفعّلة ★" else "ترقية إلى الباقة الاحترافية",
+                            text = "تفعيل النسخة الكاملة",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (settings.isPremiumActive) MaterialTheme.colorScheme.onSurface else Color.White
                         )
                         Text(
-                            text = if (settings.isPremiumActive) settings.premiumPlan.labelAr
-                            else "مجاني: $customerCount/${AppPreferences.FREE_CUSTOMER_LIMIT} عملاء • افتح جميع الميزات",
+                            text = if (settings.isPremiumActive) "${settings.premiumPlan.labelAr} • مفعّلة ★"
+                            else "مجاني: $customerCount/${AppPreferences.FREE_CUSTOMER_LIMIT} عملاء • أدخل كود التفعيل",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (settings.isPremiumActive) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFFCCFBF1)
                         )

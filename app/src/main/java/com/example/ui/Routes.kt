@@ -7,6 +7,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val CUSTOMER_DETAIL = "customer_detail/{customerId}"
     const val PAYWALL = "paywall"
+    const val ACTIVATION = "activation"
     const val BACKUP = "backup"
     const val PRIVACY = "privacy"
     const val ABOUT = "about"

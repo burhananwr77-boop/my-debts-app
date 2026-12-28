@@ -46,6 +46,7 @@ import com.example.data.local.CustomerEntity
 import com.example.ui.MainViewModel
 import com.example.ui.Routes
 import com.example.ui.screens.AboutScreen
+import com.example.ui.screens.ActivationScreen
 import com.example.ui.screens.AddEditCustomerSheet
 import com.example.ui.screens.BackupScreen
 import com.example.ui.screens.CustomerDetailScreen
@@ -251,6 +252,7 @@ private fun SmartDebtAppShell(viewModel: MainViewModel) {
                         onClearPin = viewModel::clearPin,
                         onSetBiometricEnabled = viewModel::setBiometricEnabled,
                         onOpenPaywall = { navController.navigate(Routes.PAYWALL) },
+                        onOpenActivation = { navController.navigate(Routes.ACTIVATION) },
                         onOpenBackup = { navController.navigate(Routes.BACKUP) },
                         onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
                         onOpenAbout = { navController.navigate(Routes.ABOUT) }
@@ -304,6 +306,16 @@ private fun SmartDebtAppShell(viewModel: MainViewModel) {
                             viewModel.redeemActivationCode(code) {
                                 navController.popBackStack()
                             }
+                        }
+                    )
+                }
+
+                composable(Routes.ACTIVATION) {
+                    ActivationScreen(
+                        settings = settings,
+                        onBack = { navController.popBackStack() },
+                        onRedeemCode = { code ->
+                            viewModel.redeemActivationCode(code)
                         }
                     )
                 }
