@@ -43,7 +43,8 @@ data class UserSettings(
     val notificationsEnabled: Boolean = true,
     val defaultOverdueDays: Int = 30,
     val lastBackupAt: Long = 0L,
-    val countryDialCode: String = "967"
+    val countryDialCode: String = "967",
+    val hasCompletedOnboarding: Boolean = false
 ) {
     val isPinEnabled: Boolean
         get() = pinHash.isNotEmpty()
@@ -74,6 +75,7 @@ class AppPreferences(private val context: Context) {
         val DEFAULT_OVERDUE_DAYS = intPreferencesKey("default_overdue_days")
         val LAST_BACKUP_AT = longPreferencesKey("last_backup_at")
         val COUNTRY_DIAL_CODE = stringPreferencesKey("country_dial_code")
+        val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -98,7 +100,8 @@ class AppPreferences(private val context: Context) {
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
             defaultOverdueDays = prefs[Keys.DEFAULT_OVERDUE_DAYS] ?: 30,
             lastBackupAt = prefs[Keys.LAST_BACKUP_AT] ?: 0L,
-            countryDialCode = prefs[Keys.COUNTRY_DIAL_CODE] ?: "967"
+            countryDialCode = prefs[Keys.COUNTRY_DIAL_CODE] ?: "967",
+            hasCompletedOnboarding = prefs[Keys.HAS_COMPLETED_ONBOARDING] ?: false
         )
     }
 
@@ -170,6 +173,10 @@ class AppPreferences(private val context: Context) {
             it[Keys.PREMIUM_PLAN] = PremiumPlan.FREE.name
             it[Keys.PREMIUM_EXPIRES_AT] = 0L
         }
+    }
+
+    suspend fun setOnboardingCompleted() {
+        context.dataStore.edit { it[Keys.HAS_COMPLETED_ONBOARDING] = true }
     }
 
     companion object {

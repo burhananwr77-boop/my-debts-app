@@ -341,7 +341,7 @@ fun SettingsScreen(
                     SettingsRowItem(
                         icon = Icons.Default.Info,
                         title = "عن التطبيق",
-                        subtitle = "دفتر الديون الذكي — الإصدار 2.0.0",
+                        subtitle = "دفتر الديون الذكي — الإصدار 2.1.0",
                         testTag = "settings_about_row",
                         onClick = onOpenAbout
                     )

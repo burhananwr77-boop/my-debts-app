@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">دفتر الديون الذكي</string>
     <string name="app_tagline">إدارة ذكية لديون المتاجر والصيدليات</string>
-    <string name="app_version_label">الإصدار 2.0.0</string>
+    <string name="app_version_label">الإصدار 2.1.0</string>
     <string name="developer_name">برهان للبرمجيات</string>
 
     <!-- Navigation -->

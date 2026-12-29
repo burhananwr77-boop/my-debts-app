@@ -229,6 +229,16 @@ fun DashboardScreen(
             }
         }
 
+        // Medicine Expiry Alerts Card (within 30 days) — always visible on Home
+        item {
+            Spacer(Modifier.height(16.dp))
+            ExpiringMedicinesCard(
+                alerts = metrics.expiringMedicines,
+                onCustomerClick = onOpenCustomerDetail,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+
         // Empty State when brand new (no customers yet)
         if (metrics.totalCustomers == 0) {
             item {
@@ -251,17 +261,6 @@ fun DashboardScreen(
                 }
             }
         } else {
-            // Pharmacy Expiry Alerts
-            if (metrics.expiringMedicines.isNotEmpty()) {
-                item {
-                    Spacer(Modifier.height(18.dp))
-                    ExpiringMedicinesCard(
-                        alerts = metrics.expiringMedicines,
-                        onCustomerClick = onOpenCustomerDetail,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-            }
 
             // Top Debtors Chart
             item {
@@ -558,57 +557,116 @@ private fun ExpiringMedicinesCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("home_expiry_alerts_card"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
+        colors = CardDefaults.cardColors(
+            containerColor = if (alerts.isNotEmpty()) {
+                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
+        )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.MedicalServices,
-                    contentDescription = null,
-                    tint = GoldAccent,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "تنبيهات صلاحية الأدوية (${alerts.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            alerts.take(4).forEach { alert ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { onCustomerClick(alert.customerId) }
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Icon(
+                        imageVector = Icons.Default.MedicalServices,
+                        contentDescription = null,
+                        tint = if (alerts.any { it.isExpired }) StatusOverdue else GoldAccent,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Column {
                         Text(
-                            text = alert.itemName,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            text = "تنبيهات صلاحية الأدوية (خلال 30 يوماً)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "المريض: ${alert.customerName}",
+                            text = if (alerts.isEmpty()) "متابعة تلقائية لأدوية مرضى الصيدلية"
+                            else "يوجد ${alerts.size} أصناف تقترب صلاحيتها من الانتهاء",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (alert.isExpired) StatusOverdue else GoldAccent
+                }
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (alerts.isEmpty()) StatusPaid.copy(alpha = 0.14f)
+                    else if (alerts.any { it.isExpired }) StatusOverdue
+                    else GoldAccent
+                ) {
+                    Text(
+                        text = "${alerts.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (alerts.isEmpty()) StatusPaid else Color.White,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            if (alerts.isEmpty()) {
+                Text(
+                    text = "لا توجد أدوية تنتهي صلاحيتها خلال 30 يوماً حالياً. عند تسجيل دواء بتاريخ انتهاء في فاتورة صيدلية سيظهر التنبيه هنا تلقائياً.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                alerts.take(5).forEach { alert ->
+                    val daysLeft = Formatters.daysRemaining(alert.expiryDate)
+                    val badgeText = when {
+                        alert.isExpired -> "منتهي"
+                        daysLeft <= 0L -> "ينتهي اليوم"
+                        else -> "خلال $daysLeft يوم"
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onCustomerClick(alert.customerId) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = if (alert.isExpired) "منتهي" else Formatters.date(alert.expiryDate),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = alert.itemName,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "المريض: ${alert.customerName} • الانتهاء: ${Formatters.date(alert.expiryDate)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (alert.isExpired) StatusOverdue else GoldAccent
+                        ) {
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                 }
             }

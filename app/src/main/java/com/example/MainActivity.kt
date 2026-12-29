@@ -52,6 +52,7 @@ import com.example.ui.screens.BackupScreen
 import com.example.ui.screens.CustomerDetailScreen
 import com.example.ui.screens.CustomersScreen
 import com.example.ui.screens.DashboardScreen
+import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.PaywallScreen
 import com.example.ui.screens.PinLockScreen
 import com.example.ui.screens.PrivacyPolicyScreen
@@ -88,6 +89,9 @@ class MainActivity : FragmentActivity() {
                         biometricEnabled = settings.biometricEnabled,
                         onVerifyPin = viewModel::verifyPin,
                         onBiometricSuccess = viewModel::unlockWithBiometric
+                    )
+                    !settings.hasCompletedOnboarding -> OnboardingScreen(
+                        onFinish = viewModel::completeOnboarding
                     )
                     else -> SmartDebtAppShell(viewModel = viewModel)
                 }
@@ -286,6 +290,7 @@ private fun SmartDebtAppShell(viewModel: MainViewModel) {
                         },
                         onDeletePayment = viewModel::deletePayment,
                         onSendWhatsApp = viewModel::sendWhatsAppReminderForDetail,
+                        onShareStatement = viewModel::shareCustomerStatement,
                         onExportPdf = { d ->
                             if (settings.isPremiumActive) viewModel.exportPdf(d)
                             else navController.navigate(Routes.PAYWALL)

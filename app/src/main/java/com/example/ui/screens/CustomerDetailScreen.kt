@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,6 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -94,6 +96,7 @@ fun CustomerDetailScreen(
     onRecordPayment: (amount: Double, method: PaymentMethod, note: String) -> Unit,
     onDeletePayment: (PaymentEntity) -> Unit,
     onSendWhatsApp: (CustomerDetailData) -> Unit,
+    onShareStatement: (CustomerDetailData) -> Unit,
     onExportPdf: (CustomerDetailData) -> Unit,
     onOpenPaywall: () -> Unit
 ) {
@@ -298,6 +301,28 @@ fun CustomerDetailScreen(
                         testTag = "detail_pdf_btn",
                         onClick = { onExportPdf(detail) },
                         modifier = Modifier.weight(1f)
+                    )
+                }
+                OutlinedButton(
+                    onClick = { onShareStatement(detail) },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp)
+                        .padding(bottom = 10.dp)
+                        .height(48.dp)
+                        .testTag("detail_share_statement_btn")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "مشاركة كشف الحساب (ملخص نصي)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }

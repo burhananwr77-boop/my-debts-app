@@ -269,6 +269,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         WhatsAppHelper.sendReminder(app, detail.customer.phone, s.countryDialCode, message)
     }
 
+    fun shareCustomerStatement(detail: CustomerDetailData) {
+        val s = settings.value
+        val summaryText = WhatsAppHelper.buildCustomerStatementText(
+            shopName = s.shopName,
+            shopPhone = s.shopPhone,
+            currency = s.currency,
+            detail = detail
+        )
+        WhatsAppHelper.shareTextStatement(
+            context = app,
+            text = summaryText,
+            subject = "كشف حساب - ${detail.customer.name}"
+        )
+    }
+
     fun exportPdf(detail: CustomerDetailData) {
         val s = settings.value
         viewModelScope.launch {
@@ -453,6 +468,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             is ActivationCodeValidator.ValidationResult.Invalid -> {
                 emitToast(res.messageAr)
             }
+        }
+    }
+
+    fun completeOnboarding() {
+        viewModelScope.launch {
+            preferences.setOnboardingCompleted()
         }
     }
 

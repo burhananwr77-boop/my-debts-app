@@ -74,6 +74,68 @@ object WhatsAppHelper {
         }
     }
 
+    fun buildCustomerStatementText(
+        shopName: String,
+        shopPhone: String,
+        currency: String,
+        detail: com.example.data.repository.CustomerDetailData
+    ): String {
+        return buildString {
+            append("📋 *كشف حساب عميل — $shopName*\n")
+            if (shopPhone.isNotBlank()) append("📞 هاتف المتجر: $shopPhone\n")
+            append("📅 التاريخ: ${Formatters.date(System.currentTimeMillis())}\n")
+            append("━━━━━━━━━━━━━━\n")
+            append("👤 العميل: ${detail.customer.name} (${detail.customer.typeEnum.labelAr})\n")
+            if (detail.customer.phone.isNotBlank()) append("📱 الهاتف: ${detail.customer.phone}\n")
+            append("\n📊 *ملخص الحساب:*\n")
+            append("• إجمالي الديون: ${Formatters.money(detail.totalDebt, currency)}\n")
+            append("• إجمالي المدفوعات: ${Formatters.money(detail.totalPaid, currency)}\n")
+            append("• *الرصيد المتبقي: ${Formatters.money(detail.balance, currency)}*\n")
+
+            if (detail.debtsWithItems.isNotEmpty()) {
+                append("\n🧾 *تفاصيل الديون:*\n")
+                detail.debtsWithItems.take(15).forEach { dwi ->
+                    val status = when {
+                        dwi.debt.isPaid -> "مدفوع"
+                        dwi.debt.isOverdue() -> "متأخر"
+                        else -> "متبقي ${Formatters.money(dwi.debt.remainingAmount, currency)}"
+                    }
+                    append("- ${Formatters.date(dwi.debt.createdAt)}: ${Formatters.money(dwi.debt.totalAmount, currency)} ($status)\n")
+                    dwi.items.forEach { item ->
+                        val exp = item.expiryDate?.let { " | صلاحية: ${Formatters.date(it)}" }.orEmpty()
+                        append("   • ${item.name} (${Formatters.quantity(item.quantity)} × ${Formatters.money(item.unitPrice)})$exp\n")
+                    }
+                }
+            }
+
+            if (detail.payments.isNotEmpty()) {
+                append("\n✅ *سجل الدفعات:*\n")
+                detail.payments.take(15).forEach { p ->
+                    val note = if (p.note.isNotBlank()) " (${p.note})" else ""
+                    append("- ${Formatters.date(p.createdAt)}: +${Formatters.money(p.amount, currency)} • ${p.methodEnum.labelAr}$note\n")
+                }
+            }
+            append("━━━━━━━━━━━━━━\n")
+            append("تم الإنشاء عبر تطبيق دفتر الديون الذكي")
+        }
+    }
+
+    fun shareTextStatement(context: Context, text: String, subject: String) {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, text)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val chooser = Intent.createChooser(shareIntent, "مشاركة كشف الحساب عبر واتساب أو تطبيق آخر")
+            .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+        runCatching {
+            context.startActivity(chooser)
+        }.onFailure {
+            Toast.makeText(context, "لا يوجد تطبيق متاح للمشاركة", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun dialCustomer(context: Context, phone: String) {
         if (phone.isBlank()) {
             Toast.makeText(context, "لا يوجد رقم هاتف مسجل لهذا العميل", Toast.LENGTH_SHORT).show()

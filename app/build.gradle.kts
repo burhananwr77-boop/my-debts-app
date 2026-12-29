@@ -16,8 +16,8 @@ android {
     applicationId = "com.burhan.smartdebt"
     minSdk = 26
     targetSdk = 37
-    versionCode = 2
-    versionName = "2.0.0"
+    versionCode = 3
+    versionName = "2.1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -29,7 +29,7 @@ android {
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
       storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
+      keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
@@ -42,6 +42,7 @@ android {
 
   buildTypes {
     release {
+      isDebuggable = false
       isCrunchPngs = false
       isMinifyEnabled = true
       isShrinkResources = true
@@ -145,4 +146,31 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
   // "ksp"(libs.moshi.kotlin.codegen)
+}
+
+gradle.taskGraph.whenReady {
+  val runningReleaseBuild = allTasks.any { task ->
+    task.project == project &&
+      (task.name == "assembleRelease" ||
+        task.name == "bundleRelease" ||
+        task.name == "packageRelease" ||
+        task.name == "packageReleaseBundle" ||
+        task.name == "signReleaseBundle")
+  }
+  if (runningReleaseBuild) {
+    val releaseSigning = android.signingConfigs.getByName("release")
+    val keystoreFile = releaseSigning.storeFile
+    val hasKeystore = keystoreFile != null && keystoreFile.exists()
+    val hasStorePassword = !releaseSigning.storePassword.isNullOrBlank()
+    val hasKeyAlias = !releaseSigning.keyAlias.isNullOrBlank()
+    val hasKeyPassword = !releaseSigning.keyPassword.isNullOrBlank()
+    if (!hasKeystore || !hasStorePassword || !hasKeyAlias || !hasKeyPassword) {
+      throw GradleException(
+        "Release signing secrets are missing or incomplete. Provide KEYSTORE_PATH (existing keystore), STORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD."
+      )
+    }
+    if (keystoreFile.name == "debug.keystore" || releaseSigning.keyAlias == "androiddebugkey") {
+      throw GradleException("Refusing to sign a release build with a debug keystore.")
+    }
+  }
 }
